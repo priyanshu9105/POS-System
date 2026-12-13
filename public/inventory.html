@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwiftPOS — Inventory &amp; Low-Stock Alerts</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/print.css" />
+</head>
+<body>
+    <!-- Top Navigation -->
+    <header class="topbar no-print">
+        <a class="brand" href="/index.html">
+            <span class="brand-mark">SP</span>
+            <span>SwiftPOS Terminal</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+            <a class="nav-link" href="/index.html">POS Terminal</a>
+            <a class="nav-link active" href="/inventory.html">
+                Inventory &amp; Alerts
+                <span id="nav-low-stock-badge" class="nav-badge is-zero" title="Low or out-of-stock items">0</span>
+            </a>
+        </nav>
+
+        <div class="topbar-meta">
+            <span>Inventory Control &amp; Sales History</span>
+        </div>
+    </header>
+
+    <main class="page-container no-print">
+        <!-- Prominent Low-Stock Alert Banner -->
+        <section id="low-stock-banner" class="alert-banner is-hidden" aria-live="polite">
+            <div>
+                <div id="alert-banner-title" class="alert-banner-title">Low-Stock Attention Needed</div>
+                <div id="alert-banner-subtitle" style="font-size: 13px;">
+                    The following items are at or below their reorder threshold:
+                </div>
+                <div id="alert-items-list" class="alert-items-list"></div>
+            </div>
+            <button id="filter-low-stock-btn" type="button" class="btn btn-secondary btn-sm">
+                Show Low Stock Only
+            </button>
+        </section>
+
+        <!-- Summary KPI Cards -->
+        <section class="kpi-grid" aria-label="Store Metrics">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Products</div>
+                <div id="kpi-total-products" class="kpi-value">0</div>
+                <div id="kpi-total-units" class="kpi-sub">0 units in stock</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Low-Stock Alerts</div>
+                <div id="kpi-low-stock" class="kpi-value">0</div>
+                <div id="kpi-out-of-stock" class="kpi-sub">0 out of stock</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Today's Revenue</div>
+                <div id="kpi-today-revenue" class="kpi-value">$0.00</div>
+                <div id="kpi-today-tax" class="kpi-sub">$0.00 tax collected</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Today's Orders</div>
+                <div id="kpi-today-orders" class="kpi-value">0</div>
+                <div id="kpi-today-items" class="kpi-sub">0 items sold today</div>
+            </div>
+        </section>
+
+        <!-- Inventory Management Table -->
+        <section class="panel" aria-label="Inventory Table">
+            <div class="panel-header">
+                <h2 class="panel-title">Product Inventory</h2>
+                <div class="toolbar-controls">
+                    <input
+                        id="inventory-search"
+                        class="input"
+                        style="width: 240px;"
+                        type="text"
+                        placeholder="Search SKU or name..."
+                    />
+                    <select id="stock-filter-select" class="select" style="width: 170px;">
+                        <option value="all">All Stock Levels</option>
+                        <option value="low">Low &amp; Out of Stock</option>
+                        <option value="out">Out of Stock Only</option>
+                    </select>
+                    <select id="category-filter-select" class="select" style="width: 160px;">
+                        <option value="All">All Categories</option>
+                    </select>
+                    <button id="open-add-product-btn" type="button" class="btn btn-primary">
+                        + Add New Product
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="sku">SKU</th>
+                            <th class="sortable" data-sort="name">Product Name</th>
+                            <th class="sortable" data-sort="category">Category</th>
+                            <th class="sortable" data-sort="price">Price</th>
+                            <th class="sortable" data-sort="stock_quantity">Stock</th>
+                            <th class="sortable" data-sort="low_stock_threshold">Threshold</th>
+                            <th class="sortable" data-sort="status">Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                                Loading inventory...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Recent Sales History -->
+        <section class="panel" aria-label="Recent Sales History">
+            <div class="panel-header">
+                <h2 class="panel-title">Recent Sales History</h2>
+                <div class="toolbar-controls">
+                    <input
+                        id="receipt-search-input"
+                        class="input"
+                        style="width: 220px;"
+                        type="text"
+                        placeholder="Filter by receipt #..."
+                    />
+                    <button id="refresh-orders-btn" type="button" class="btn btn-secondary btn-sm">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Receipt #</th>
+                            <th>Date &amp; Time</th>
+                            <th>Items</th>
+                            <th>Payment</th>
+                            <th>Subtotal</th>
+                            <th>Discount</th>
+                            <th>Tax</th>
+                            <th>Grand Total</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                                Loading sales history...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add / Edit Product Modal -->
+    <div id="product-modal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="product-modal-title" class="modal-title">Add New Product</h3>
+                <button type="button" class="modal-close" data-close-modal="product-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="product-form">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="prod-sku">SKU *</label>
+                            <input id="prod-sku" class="input" type="text" required placeholder="e.g. SKU-116" />
+                        </div>
+                        <div class="form-field">
+                            <label for="prod-category">Category</label>
+                            <input id="prod-category" class="input" type="text" value="General" placeholder="Beverages" />
+                        </div>
+                        <div class="form-field full">
+                            <label for="prod-name">Product Name *</label>
+                            <input id="prod-name" class="input" type="text" required placeholder="e.g. Iced Caramel Latte" />
+                        </div>
+                        <div class="form-field">
+                            <label for="prod-price">Price ($) *</label>
+                            <input id="prod-price" class="input" type="number" min="0" step="0.01" required placeholder="4.99" />
+                        </div>
+                        <div class="form-field">
+                            <label for="prod-stock">Stock Quantity *</label>
+                            <input id="prod-stock" class="input" type="number" min="0" step="1" required value="10" />
+                        </div>
+                        <div class="form-field full">
+                            <label for="prod-threshold">Low-Stock Alert Threshold *</label>
+                            <input id="prod-threshold" class="input" type="number" min="0" step="1" required value="5" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="product-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Restock Modal -->
+    <div id="restock-modal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="restock-modal-title">
+        <div class="modal-card" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 id="restock-modal-title" class="modal-title">Restock Inventory</h3>
+                <button type="button" class="modal-close" data-close-modal="restock-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="restock-form">
+                <div class="modal-body">
+                    <div id="restock-product-summary" style="font-weight: 600;"></div>
+                    <div class="quick-cash-chips">
+                        <button type="button" class="chip-btn" data-restock-preset="5">+5</button>
+                        <button type="button" class="chip-btn" data-restock-preset="10">+10</button>
+                        <button type="button" class="chip-btn" data-restock-preset="20">+20</button>
+                        <button type="button" class="chip-btn" data-restock-preset="50">+50</button>
+                    </div>
+                    <div class="form-field">
+                        <label for="restock-delta-input">Units to Add</label>
+                        <input id="restock-delta-input" class="input" type="number" min="1" step="1" value="10" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="restock-modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Confirm Restock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 80mm Thermal Receipt Modal (for reprinting past orders) -->
+    <div id="receipt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+        <div class="modal-card">
+            <div class="modal-header no-print">
+                <h3 id="receipt-modal-title" class="modal-title">Order Receipt (80mm)</h3>
+                <button type="button" class="modal-close" data-close-modal="receipt-modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="receipt-preview-wrap">
+                <div id="thermal-receipt" class="thermal-receipt"></div>
+            </div>
+            <div class="modal-footer no-print">
+                <button type="button" class="btn btn-secondary" data-close-modal="receipt-modal">Close</button>
+                <button id="print-receipt-btn" type="button" class="btn btn-primary">Print Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <script src="/js/inventory.js"></script>
+</body>
+</html>
